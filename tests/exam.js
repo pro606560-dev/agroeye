@@ -27,11 +27,11 @@ function usedFactorCount(result) {
   return result.factors.filter((factor) => factor.used).length;
 }
 
-// r1: พืชที่ข้อมูลน้อยต้องมี coverage น้อยกว่า
+// r1: พืชที่ข้อมูลน้อยต้องมี coverage น้อยกว่า (ใช้มะขาม ตาม tests/expected.json ที่ผู้ใช้แก้ 2 ธ.ค. 2569 เดิมใช้ลำไย)
 function checkRuleR1(settings, scenarios, crops) {
   const plot = plotFromScenario(scenarios.find((s) => s.id === "hs"), settings.month);
   const coverageOf = (id) => scoreCrop(plot, crops.find((c) => c.id === id), settings.climate).coverage;
-  return coverageOf("longan") < coverageOf("cassava");
+  return coverageOf("tamarind") < coverageOf("cassava");
 }
 
 // r2: ทุกกรณี พืชใน top ต้องใช้ปัจจัยได้อย่างน้อย 2 ตัว

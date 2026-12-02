@@ -133,13 +133,13 @@
       "nameTh": "ลำไย",
       "group": "ไม้ผล",
       "lifeForm": "perennial", "tempBasis": "annual_mean",
-      "ph": { "optimal": null, "tolerable": null, "source": null },
-      "tempC": { "optimal": null, "tolerable": null, "source": null, "note": "ต้องมีช่วงอากาศเย็นประมาณ 15°C หรือต่ำกว่า และแห้งช่วงปลายปีจึงจะออกดอกดี (ข้อมูลจากฟลอริดา)" },
-      "rainMmYear": { "optimal": null, "tolerable": null, "source": null },
+      "ph": { "optimal": [5.0, 6.5], "tolerable": null, "source": "DOA-FRUIT-2566" },
+      "tempC": { "optimal": null, "tolerable": null, "source": "DOA-FRUIT-2566", "note": "ต้องการ 10–22°C ช่วง พ.ย.–ม.ค. เพื่อสร้างตาดอก" },
+      "rainMmYear": { "optimal": [1000, 2000], "tolerable": null, "source": "DOA-FRUIT-2566", "note": "ต้นฉบับเขียน \"ไม่น้อยกว่า 1,000-2,000 มิลลิเมตรต่อปี มีการกระจายของฝนตลอดปี\"" },
       "texture": { "good": ["medium", "light"], "ok": [], "source": "UF-IFAS-LONGAN" },
       "drainage": { "value": "good", "source": "UF-IFAS-LONGAN" },
       "light": { "value": null, "source": null },
-      "plantingMonths": { "months": null, "note": null, "source": null },
+      "plantingMonths": { "months": [5, 6, 7], "note": null, "source": "DOA-FRUIT-2566" },
       "cycleDays": { "value": null, "source": null, "note": "กิ่งตอนเริ่มให้ผล 2–3 ปีหลังปลูก ต้นเพาะเมล็ดอาจถึง 6 ปี" },
       "care": [
         { "text": "ห้ามให้น้ำขัง ต้นเล็กอาจตายได้ถ้าน้ำท่วมหรือดินแฉะ 5–10 วัน", "source": "UF-IFAS-LONGAN" },
@@ -150,7 +150,7 @@
         { "risk": "ฝนตกหนักช่วงออกดอก ทำให้ดอกร่วง", "fix": null, "source": "UF-IFAS-LONGAN" }
       ],
       "localEvidence": { "text": "1,137 ไร่ใน ต.หัวเสือ", "source": "LDD-HUASUEA-2567" },
-      "todo": ["ph", "tempC", "rainMmYear", "plantingMonths", "แหล่งข้อมูลไทย (กรมวิชาการเกษตร) แทนข้อมูลฟลอริดา"]
+      "todo": ["tempC (ต้นฉบับไทยให้แค่ช่วงที่เจริญเติบโตได้ 4–30°C ไม่ใช่ช่วงเหมาะ)", "แหล่งข้อมูลไทยแทนข้อมูลฟลอริดา สำหรับประเภทดิน การระบายน้ำ การดูแล ความเสี่ยง"]
     },
     {
       "id": "rubber",

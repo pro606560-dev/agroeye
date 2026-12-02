@@ -259,7 +259,7 @@ test("ตารางความครอบคลุม: นับปัจจ
   const report = dataCoverageReport(await loadCrops());
   const usableOf = (id) => report.find((row) => row.id === id).usable;
   assertEqual(usableOf("maize"), 7, "ข้าวโพด"); // เดิม 4 เพิ่มดิน น้ำขัง เดือนปลูก (LDD-MAIZE-REQ, MJU-MAIZE)
-  assertEqual(usableOf("longan"), 2, "ลำไย");
+  assertEqual(usableOf("longan"), 5, "ลำไย"); // เดิม 2 เพิ่ม pH ฝน เดือนปลูก จาก DOA-FRUIT-2566 (ขั้นที่ 6 task 21)
   assertEqual(usableOf("rubber"), 5, "ยางพารา");
   assertEqual(usableOf("cassava"), 7, "มันสำปะหลัง");
 });

@@ -35,7 +35,8 @@ test("ปฏิทิน: ตัวอย่างนับมือ เม.ย.
   const calendar = cropsByMonth(await loadCrops());
   const ids = (month) => calendar[month - 1].crops.map((crop) => crop.id);
   assertEqual(ids(4), ["maize", "rice-rd6", "rice-kdml105", "ginger"]);
-  assertEqual(ids(5), ["maize", "rice-rd6", "rice-kdml105", "cassava", "ginger"]);
+  // พ.ค. นับใหม่ 2 ธ.ค. 2569: เพิ่มลำไย เพราะเติมเดือนปลูก พ.ค.–ก.ค. จาก DOA-FRUIT-2566 (ขั้นที่ 6 task 21)
+  assertEqual(ids(5), ["maize", "rice-rd6", "rice-kdml105", "cassava", "longan", "ginger"]);
   assertEqual(ids(1), []);
   assertEqual(ids(12), ["cassava"]);
 });
