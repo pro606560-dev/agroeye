@@ -21,3 +21,23 @@
 .guide-group { color: var(--color-ink-soft); font-weight: 700; }
 .guide-summary { margin-top: var(--space-1); line-height: 1.5; }
 .guide-note { color: var(--color-ink-soft); }
+
+/* หน้าคู่มือปลูก (task 23): ปุ่มเลือกแปลงที่บันทึกไว้ และผลเทียบ
+   ผลแต่ละข้อมีคำกำกับเสมอ สีเป็นแค่ตัวช่วย (ไม่บอกผลด้วยสีอย่างเดียว) */
+.pick-title { margin-bottom: var(--space-1); }
+.plot-pick-list { margin: 0 0 var(--space-2); padding: 0; list-style: none; }
+.plot-pick-list li + li { margin-top: var(--space-1); }
+.plot-pick {
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  text-align: left;
+}
+.plot-pick-date { font-weight: 400; }
+.plot-pick[aria-pressed="true"] { background: var(--color-primary); color: #FFFFFF; }
+.compare-title { margin-top: var(--space-3); font-size: var(--text-h2); }
+.compare-list { margin-bottom: var(--space-2); }
+.verdict-ok { color: var(--color-ok); }
+.verdict-bad { color: var(--color-warn); }
+/* คะแนนรวมเป็นข้อมูลรอง ตัวไม่หนา สีจาง (ตัวอักษรยังเท่าเนื้อหา 18px ตาม SPEC) */
+.compare-score { color: var(--color-ink-soft); }

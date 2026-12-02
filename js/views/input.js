@@ -7,10 +7,12 @@ const FIRST_STEP = WIZARD_STEPS[0];
 let wizardDraft = null; // คำตอบระหว่างกรอก
 let currentPlot = null; // ข้อมูลแปลงที่กรอกเสร็จแล้ว หน้าผลลัพธ์อ่านจากตัวนี้
 let linkedPlotId = null; // รหัสแปลงที่บันทึกไว้ ถ้ากำลังตรวจแปลงเดิมซ้ำ (task 11) ถ้าเป็นแปลงใหม่เป็น null
+let guideReturnCropId = null; // task 23: เริ่มกรอกจากคู่มือพืชไหน กรอกเสร็จแล้วกลับไปคู่มือนั้น ถ้าเริ่มแบบปกติเป็น null
 
 function startNewDraft() {
   wizardDraft = createDraft(new Date().getMonth() + 1);
   linkedPlotId = null;
+  guideReturnCropId = null;
   // แก้ URL โดยไม่เพิ่มประวัติ ไม่อย่างนั้นปุ่มย้อนกลับจะวนกลับมาล้างคำตอบ
   window.history.replaceState(null, "", `#/input/${FIRST_STEP}`);
 }
@@ -101,7 +103,16 @@ function leaveStep(step) {
     return;
   }
   currentPlot = buildPlot(wizardDraft);
-  window.location.hash = "#/result";
+  window.location.hash = guideFinishHash(guideReturnCropId); // ไม่ได้มาจากคู่มือ = "#/result" เหมือนเดิม
+}
+
+// task 23: ปุ่ม "ตรวจแปลงใหม่" ในหน้าคู่มือ เริ่มกรอกใหม่แล้วจำไว้ว่ามาจากคู่มือพืชไหน
+// ใช้ hash ปกติ (ไม่ replace) เพื่อให้กดย้อนกลับจากขั้นแรกแล้วกลับไปหน้าคู่มือได้
+function startDraftFromGuide(cropId) {
+  wizardDraft = createDraft(new Date().getMonth() + 1);
+  linkedPlotId = null;
+  guideReturnCropId = cropId;
+  window.location.hash = `#/input/${FIRST_STEP}`;
 }
 
 // เริ่มจากแปลงที่บันทึกไว้: "recheck" = ตรวจใหม่ด้วยข้อมูลเดิม, "edit" = กลับไปแก้คำตอบ
@@ -109,6 +120,7 @@ function leaveStep(step) {
 function startFromSaved(record, mode) {
   wizardDraft = structuredClone(record.answers);
   linkedPlotId = record.id;
+  guideReturnCropId = null;
   if (mode === "edit") {
     window.location.hash = `#/input/${activeSteps(wizardDraft)[0]}`;
     return;

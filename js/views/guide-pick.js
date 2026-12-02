@@ -1,4 +1,4 @@
-// หน้าเลือกพืชที่อยากปลูก (#/guides) และหน้าคู่มือปลูก (#/guide/<รหัสพืช>) (task 22)
+// หน้าเลือกพืชที่อยากปลูก (#/guides) (task 22)
 // รายชื่อพืชมาจากคู่มือที่โหลดและตรวจผ่านจริง (loadCropGuides ใน js/data.js) ไม่เขียนรายชื่อตายตัวในโค้ด
 
 const NO_RICE_GUIDE_NOTE =
@@ -63,27 +63,4 @@ function guideLoadFailedHtml() {
     <a class="btn btn-secondary" href="#/home">กลับหน้าแรก</a>`;
 }
 
-// หน้าคู่มือชั่วคราว: task 23 จะใส่เนื้อหาจริง
-async function renderGuide(container, cropId) {
-  container.innerHTML = `<h2 tabindex="-1">กำลังเปิดคู่มือ</h2>`;
-  const [guides, crops] = await Promise.all([getGuides(), getCrops()]);
-  if (matchRoute(window.location.hash)?.param !== cropId) return; // ผู้ใช้ออกจากหน้านี้ระหว่างรอโหลด
-  const card = guideCardList([guideByCropId(guides, cropId)], crops)[0];
-  container.innerHTML = card ? guideDraftHtml(card) : guideNotFoundHtml();
-  container.querySelector("h2").focus({ preventScroll: true });
-}
-
-function guideDraftHtml(card) {
-  return `
-    <h2 class="crop-title" tabindex="-1">${escapeHtml(card.nameTh)}</h2>
-    <p class="muted">${escapeHtml(card.group)}</p>
-    <p>หน้านี้กำลังทำ (task 23)</p>
-    <a class="btn btn-secondary" href="#/guides">กลับไปเลือกพืช</a>`;
-}
-
-function guideNotFoundHtml() {
-  return `
-    <h2 tabindex="-1">ไม่พบคู่มือพืชนี้</h2>
-    <p>พืชนี้ยังไม่มีคู่มือปลูก หรือโหลดคู่มือไม่สำเร็จ</p>
-    <a class="btn btn-primary" href="#/guides">กลับไปเลือกพืช</a>`;
-}
+// หน้าคู่มือปลูก (renderGuide) ย้ายไปอยู่ js/views/guide.js ตั้งแต่ task 23
