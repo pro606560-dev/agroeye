@@ -115,6 +115,7 @@ test("ปุ๋ย ฟอร์ม: ช่องว่างเป็น null �
   assertTrue(parseLabForm({ om: "-1" }).error.startsWith("อินทรียวัตถุ"));
   assertTrue(parseLabForm({ p: "สิบ" }).error.startsWith("ฟอสฟอรัส"));
   assertTrue(parseLabForm({ om: "101" }).error !== null);
+  assertEqual(parseLabForm({ k: "1,200" }).field, "k", "จุลภาคหลักพันต้องให้กรอกใหม่ ไม่อ่านเป็น 1.2");
   assertEqual(hasLabValue({ om: null, p: null, k: null }), false);
   assertEqual(hasLabValue({ om: null, p: 0, k: null }), true, "0 เป็นค่าที่กรอกจริง");
 });

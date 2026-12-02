@@ -151,6 +151,10 @@ function setupFertilizer(container, crop, guide) {
     event.preventDefault();
     calculateFromForm(container, crop, guide);
   });
+  // ติ๊ก/เอาติ๊กออกหลังคำนวณแล้ว ให้คำนวณใหม่ทันที ผลบนจอและเสียงอ่านจะได้ไม่ใช่ค่าเก่า
+  container.querySelector("#lab-late-rain")?.addEventListener("change", () => {
+    if (guideFertilizerResult) calculateFromForm(container, crop, guide);
+  });
 }
 
 // เรียกทุกครั้งที่แปลงที่เลือกเปลี่ยน: เติมผลแล็บที่บันทึกไว้ของแปลงนั้น (ถ้ามี) และแสดงกล่องค่าประมาณของแปลงนั้น

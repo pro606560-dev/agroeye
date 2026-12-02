@@ -134,8 +134,12 @@ function parseLabForm(texts) {
   for (const key of Object.keys(LAB_INPUT_LIMITS)) {
     const text = String(texts?.[key] ?? "").trim();
     if (text === "") continue;
-    const value = parseDecimal(text);
     const limit = LAB_INPUT_LIMITS[key];
+    // "1,200" อาจเป็นหนึ่งพันสองร้อย แต่ parseDecimal อ่านจุลภาคเป็นจุดทศนิยม (= 1.2) จึงให้กรอกใหม่แบบไม่มีจุลภาค
+    if (/^\d{1,3}(,\d{3})+$/.test(text)) {
+      return { lab: null, error: `${limit.name}ให้พิมพ์ตัวเลขโดยไม่ใส่จุลภาค เช่น 1200`, field: key };
+    }
+    const value = parseDecimal(text);
     if (value === null || value > limit.max) {
       return { lab: null, error: `${limit.name}ต้องเป็นตัวเลข 0 ถึง ${limit.max} ลองดูใบผลตรวจอีกครั้ง`, field: key };
     }
