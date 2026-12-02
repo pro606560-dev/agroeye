@@ -27,7 +27,7 @@
 | 4 | 22 | หน้าแรก 2 ทาง + หน้าเลือกพืช | ธ.ค. 2569 | ux-copy, frontend-design |
 | 4 | 23 | คู่มือ: พืชต้องการอะไร + เทียบกับแปลง | ธ.ค. 2569 | ux-copy, accessibility-review |
 | 4 | 24 | คู่มือ: วิธีแก้ ขั้นตอนปลูก คุณภาพ ปัญหา | ธ.ค. 2569 | ux-copy, accessibility-review |
-| 4 | 25 | ปุ๋ยตามผลตรวจดิน + NPK เซนเซอร์ **[ใช้ reviewer]** (ไฟล์มาทีหลัง) | ม.ค. 2570 | ux-copy |
+| 4 | 25 | ปุ๋ยตามผลตรวจดิน + NPK เซนเซอร์ **[ใช้ reviewer]** | ธ.ค. 2569 | ux-copy, accessibility-review |
 | 4 | 26 | บอร์ด UNO + เซนเซอร์ NPK RS485 (ไฟล์มาทีหลัง) | ม.ค. 2570 | — |
 | 4 | 27 | ตรวจรอบสุดท้าย — **CHECKPOINT E** **[ใช้ reviewer]** (ไฟล์มาทีหลัง) | ม.ค. 2570 | accessibility-review, design-critique |
 | เสริม | 19 | ไอเดียเล็ก ๆ จากแอป Dragonfly (ทำเมื่อผู้ใช้สั่ง) | | ux-copy |
