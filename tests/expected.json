@@ -67,7 +67,7 @@
     {
       "id": "r1",
       "rule": "ถ้าปัจจัยไหนไม่มีข้อมูล ต้องถูกตัดออก ไม่นับเป็น 0",
-      "check": "พืช longan ใน scenario hs ต้องมี coverage น้อยกว่าพืช cassava"
+      "check": "พืช tamarind ใน scenario hs ต้องมี coverage น้อยกว่าพืช cassava"
     },
     {
       "id": "r2",
