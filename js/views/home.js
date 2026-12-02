@@ -1,14 +1,21 @@
-// หน้าแรก: ปุ่มหลัก 2 ปุ่ม และลิงก์ไปหน้าอื่น
+// หน้าแรก: 2 ทาง (task 22) ทางหลัก "อยากปลูกพืช…" ไปคู่มือปลูก ทางรอง "พื้นที่นี้ปลูกอะไรดี" คือทางเดิม
+// ปุ่มอยู่บนสุดเพื่อให้เห็นทางหลักก่อน การ์ดอากาศอยู่ใต้ปุ่ม
 // weather-slot แสดงอากาศวันนี้ ถ้าไม่มีเน็ตจะว่างไว้ (ซ่อนด้วย .slot:empty)
 
 function renderHome(container) {
   container.innerHTML = `
-    <h2 tabindex="-1">วันนี้จะดูแปลงไหน</h2>
-    <p>บอกสภาพดินของแปลง แล้วแอปจะแนะนำพืชที่เหมาะ 3 อย่าง</p>
+    <h2 tabindex="-1">วันนี้อยากทำอะไร</h2>
+    <div class="home-way">
+      <a class="btn btn-primary" href="#/guides" aria-describedby="way-guide-hint">อยากปลูกพืช… ดูวิธีปลูก</a>
+      <p id="way-guide-hint" class="way-hint">เลือกพืชที่อยากปลูก แล้วดูว่าต้องเตรียมดินและดูแลอย่างไร</p>
+    </div>
+    <div class="home-way">
+      <a class="btn btn-secondary" href="#/input" aria-describedby="way-input-hint">พื้นที่นี้ปลูกอะไรดี</a>
+      <p id="way-input-hint" class="way-hint">บอกสภาพดินของแปลง แล้วแอปจะแนะนำพืชที่เหมาะ 3 อย่าง</p>
+    </div>
     <div id="weather-slot" class="slot"></div>
-    <a class="btn btn-primary" href="#/input">ตรวจแปลงใหม่</a>
-    <a class="btn btn-secondary" href="#/plots">แปลงของฉัน</a>
     <nav aria-label="หน้าอื่น ๆ" class="menu-list">
+      ${menuRowHtml("#/plots", ICON_PLOTS, "แปลงของฉัน", "ดูผลของแปลงที่บันทึกไว้ หรือตรวจซ้ำ")}
       ${menuRowHtml("#/calendar", ICON_CALENDAR, "ปฏิทินปลูก", "ดูว่าเดือนไหนควรปลูกพืชอะไร")}
       ${menuRowHtml("#/settings", ICON_SETTINGS, "ตั้งค่า", "ขนาดตัวอักษร เสียงอ่าน และอื่น ๆ")}
     </nav>
@@ -17,6 +24,10 @@ function renderHome(container) {
 }
 
 // ไอคอนเส้น ฝังในโค้ดเลยจึงใช้ออฟไลน์ได้โดยไม่ต้องเพิ่มไฟล์ที่ต้องแคช (task 20)
+// ไอคอนแปลงของฉัน (task 22): แปลงสี่เหลี่ยมมีร่องปลูก และต้นกล้า 1 ต้น
+const ICON_PLOTS = `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor"
+  stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l3-9h12l3 9z"/>
+  <path d="M9 12l-1.5 9M15 12l1.5 9"/><path d="M12 10V4M12 7c-2 0-3-1-3-3 2 0 3 1 3 3zM12 6c0-2 1-3 3-3 0 2-1 3-3 3z"/></svg>`;
 const ICON_CALENDAR = `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor"
   stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/>
   <path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 18h2"/></svg>`;

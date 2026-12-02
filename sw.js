@@ -2,7 +2,7 @@
 // ทุกครั้งที่แก้ไฟล์ของแอป ต้องเปลี่ยน CACHE_VERSION ให้ตรงกับ APP_VERSION ใน js/config.js
 // (tests.html ตรวจให้ว่าตรงกัน) เครื่องผู้ใช้จึงจะรู้ว่ามีเวอร์ชันใหม่
 
-const CACHE_VERSION = "2.0-dev1";
+const CACHE_VERSION = "2.0-dev2";
 const CACHE_NAME = `agroeye-v${CACHE_VERSION}`;
 
 // ไฟล์ทั้งหมดที่แอปใช้ (tests.html ตรวจว่าทุกไฟล์ที่ index.html เรียกอยู่ในรายการนี้)
@@ -20,6 +20,7 @@ const APP_FILES = [
   "css/calendar.css",
   "css/proof.css",
   "css/settings.css",
+  "css/guide.css",
   "js/config.js",
   "js/validate.js",
   "js/guide-validate.js",
@@ -61,6 +62,7 @@ const APP_FILES = [
   "js/views/proof-timing.js",
   "js/views/settings.js",
   "js/views/settings-more.js",
+  "js/views/guide-pick.js",
   "lib/chartjs/chart.umd.min.js",
   "lib/fonts/Sarabun-Regular.ttf",
   "lib/fonts/Sarabun-Bold.ttf",

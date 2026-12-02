@@ -11,6 +11,8 @@ const ROUTES = {
   calendar: { title: "ปฏิทินปลูก" },
   proof: { title: "พิสูจน์สมมติฐาน" },
   settings: { title: "ตั้งค่า" },
+  guides: { title: "เลือกพืชที่อยากปลูก" }, // task 22
+  guide: { title: "คู่มือปลูก", hasParam: true }, // เช่น #/guide/cassava
 };
 
 // คืน { name, param } ถ้ารู้จัก hash นี้ ถ้าไม่รู้จักคืน null

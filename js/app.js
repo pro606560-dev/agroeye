@@ -12,6 +12,8 @@ const VIEWS = {
   calendar: renderCalendar,
   proof: renderProof,
   settings: renderSettings,
+  guides: renderGuidePick, // js/views/guide-pick.js (task 22)
+  guide: renderGuide,
 };
 
 // นับจำนวนหน้าที่เปิดในแอปรอบนี้ เพื่อรู้ว่ากดย้อนกลับแล้วยังอยู่ในแอปไหม

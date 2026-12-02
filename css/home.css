@@ -49,3 +49,7 @@
 .weather-word { margin: 0; font-size: var(--text-h2); font-weight: 700; line-height: 1.3; }
 .weather-range { margin: 0; color: var(--color-ink-soft); }
 .weather-card .source-line { margin-bottom: 0; }
+
+/* หน้าแรก 2 ทาง (task 22): ปุ่ม + คำอธิบายใต้ปุ่ม แต่ละทางเว้นห่างกันให้เห็นว่าเป็นคนละเรื่อง */
+.home-way { margin-bottom: var(--space-4); }
+.way-hint { margin: var(--space-1) 0 0; color: var(--color-ink-soft); }
