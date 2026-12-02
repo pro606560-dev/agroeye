@@ -1,4 +1,4 @@
-// หน้าคู่มือปลูก ส่วนที่ 3–5 (task 24): วิธีแก้ ปุ๋ย (เว้นไว้ task 25) ขั้นตอนปลูก คุณภาพ ปัญหาที่พบบ่อย
+// หน้าคู่มือปลูก ส่วนที่ 3–5 (task 24): วิธีแก้ ปุ๋ย (task 25 ไฟล์ guide-fertilizer.js) ขั้นตอนปลูก คุณภาพ ปัญหาที่พบบ่อย
 // ข้อความทุกบรรทัดมาจาก crop-guides.json หรือ crops.json พร้อม "ที่มา: แหล่ง N" ห้ามเติมคำแนะนำเอง
 // เลขแหล่งใช้ createCitations() ตัวเดียวกันทั้งหน้า (ส่งเข้ามาเป็น citations)
 
@@ -62,11 +62,8 @@ function fixesSectionHtml(guide, compare, citations) {
     </section>`;
 }
 
-// ---------- ส่วนที่ 4 (ทำจริงใน task 25) ----------
-
-function fertilizerSoonHtml() {
-  return sectionHtml("ปุ๋ยตามผลตรวจดิน", `<p class="muted">เร็ว ๆ นี้</p>`);
-}
+// ---------- ส่วนที่ 4 ----------
+// ปุ๋ยตามผลตรวจดิน (task 25) อยู่ใน js/views/guide-fertilizer.js
 
 // ---------- ส่วนที่ 5 ----------
 
@@ -115,7 +112,7 @@ function problemsSectionHtml(guide, crop, citations) {
 function guideLowerSectionsHtml(guide, crop, compare, citations) {
   return [
     fixesSectionHtml(guide, compare, citations),
-    fertilizerSoonHtml(),
+    fertilizerSectionHtml(guide, citations),
     stepsSectionHtml(guide, crop, citations),
     qualitySectionHtml(guide, citations),
     problemsSectionHtml(guide, crop, citations),

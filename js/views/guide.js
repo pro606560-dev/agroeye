@@ -1,6 +1,6 @@
 // หน้าคู่มือปลูก #/guide/<รหัสพืช> (task 23) ส่วนที่ 1 "พืชนี้ต้องการ" และส่วนที่ 2 "เทียบกับแปลงของฉัน"
 // ตรรกะอยู่ใน js/guide-logic.js ช่วงค่าอ่านจาก crops.json ผลเทียบมาจาก scoreCrop() เดิม
-// ส่วนที่ 3–5 (task 24) อยู่ใน js/views/guide-sections.js
+// ส่วนที่ 3–5 (task 24) อยู่ใน js/views/guide-sections.js / ส่วนที่ 4 ปุ๋ย (task 25) อยู่ใน js/views/guide-fertilizer.js
 
 const JUST_CHECKED_PLOT = "แปลงที่เพิ่งตรวจ";
 const NOT_ENOUGH_SCORE_TEXT = "ข้อมูลยังไม่พอคิดคะแนนรวม";
@@ -20,6 +20,7 @@ async function renderGuide(container, cropId) {
     container.innerHTML = guideNotFoundHtml();
   } else {
     container.innerHTML = guidePageHtml(crop, guide, sources, climate);
+    setupFertilizer(container, crop, guide);
     setupCompare(container, crop, guide, climate);
     container.querySelector("#speech-slot").innerHTML = speakButtonHtml("ฟังคู่มือนี้");
     setupSpeakButton(container.querySelector(".speak-btn"), () => guideSpeech(crop, guide, climate));
@@ -33,10 +34,11 @@ function currentGuideCompare(crop, climate) {
   return chosen ? guideCompare(chosen.plot, crop, climate) : null;
 }
 
-// ปุ่มฟัง: ชื่อพืช → ข้อที่ต้องแก้และวิธีแก้ (ถ้าเลือกแปลงแล้ว) → ขั้นตอนปลูก
+// ปุ่มฟัง: ชื่อพืช → ข้อที่ต้องแก้และวิธีแก้ (ถ้าเลือกแปลงแล้ว) → ผลปุ๋ย (ถ้ากดคำนวณแล้ว task 25) → ขั้นตอนปลูก
 function guideSpeech(crop, guide, climate) {
   const compare = currentGuideCompare(crop, climate);
-  return guideSpeechSentences(crop, compare ? guideFixGroups(guide, compare) : null, guideStepGroups(guide.steps));
+  const fixGroups = compare ? guideFixGroups(guide, compare) : null;
+  return guideSpeechSentences(crop, fixGroups, guideStepGroups(guide.steps), currentFertilizerResult(crop.id));
 }
 
 function guidePageHtml(crop, guide, sources, climate) {
@@ -111,6 +113,7 @@ function showGuideCompare(container, crop, guide, climate, moveFocus) {
   });
   box.innerHTML = chosen ? compareResultHtml(chosen, compare) : "";
   container.querySelector("#fixes-body").innerHTML = fixesBodyHtml(guide, compare, guideCitations);
+  refreshFertilizer(container, crop, guide, chosen); // task 25: เติมผลแล็บของแปลงนี้ และกล่องค่าประมาณจากเซนเซอร์
   if (chosen && moveFocus) {
     const title = box.querySelector("h4");
     title.focus({ preventScroll: true });

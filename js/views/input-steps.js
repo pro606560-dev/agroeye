@@ -176,7 +176,7 @@ function hasNutrientValue(draft) {
 
 function clearExtraStep(draft) {
   draft.light = null;
-  ["moistureText", "nitrogenText", "phosphorusText", "potassiumText", "sensorTempText", "sensorLightText"]
+  ["moistureText", "nitrogenText", "phosphorusText", "potassiumText", "sensorTempText", "sensorLightText", "sensorPhText", "sensorEcText"]
     .forEach((key) => { draft[key] = ""; });
 }
 

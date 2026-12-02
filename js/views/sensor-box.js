@@ -3,11 +3,11 @@
 // ช่องวางไม่มี name จึงไม่ถูกเก็บลง draft ตรง ๆ ค่าที่อ่านได้จะเข้า draft ผ่าน applySensorReading (js/sensor.js)
 
 function sensorBoxHtml(draft) {
-  const hasReading = !isBlank(draft.sensorTempText) || !isBlank(draft.sensorLightText);
+  const hasReading = hasSavedSensorReading(draft);
   return `
     <details class="help" ${hasReading ? "open" : ""}>
       <summary>วางค่าจากเซนเซอร์ (ESP32)</summary>
-      <p class="muted">เปิดหน้าเว็บของบอร์ด กด “คัดลอก” แล้วนำมาวางที่ช่องนี้ ความชื้นดินจะเติมให้เอง อุณหภูมิและแสงเก็บไว้ดูย้อนหลัง ยังไม่ใช้คิดคะแนน</p>
+      <p class="muted">เปิดหน้าเว็บของบอร์ด กด “คัดลอก” แล้วนำมาวางที่ช่องนี้ ความชื้นดินและ N/P/K จะเติมให้เอง อุณหภูมิ แสง pH และ EC เก็บไว้ดูย้อนหลัง ยังไม่ใช้คิดคะแนน</p>
       <div class="field">
         <label for="sensor-paste">ข้อความจากบอร์ด</label>
         <input class="input" id="sensor-paste" type="text" autocomplete="off" placeholder="M=45;T=29;L=62">
@@ -29,9 +29,14 @@ function setupSensorBox(root, draft) {
     applySensorText(root, draft, pasteBox.value);
   });
   setupClipboardButton(root, draft, pasteBox);
-  if (!isBlank(draft.sensorTempText) || !isBlank(draft.sensorLightText)) {
+  if (hasSavedSensorReading(draft)) {
     showSensorStatus(root, "alert-ok", savedSensorText(draft));
   }
+}
+
+// ค่าที่เก็บเฉพาะในประวัติ (task 18: อุณหภูมิ แสง / task 25: pH EC)
+function hasSavedSensorReading(draft) {
+  return ["sensorTempText", "sensorLightText", "sensorPhText", "sensorEcText"].some((key) => !isBlank(draft[key]));
 }
 
 // ปุ่มวางจากคลิปบอร์ด ใช้ได้เฉพาะเว็บ https ที่เบราว์เซอร์รองรับ ถ้าไม่รองรับปุ่มนี้จะซ่อนไว้ ผู้ใช้กดค้างแล้ววางเองได้
@@ -56,19 +61,35 @@ function applySensorText(root, draft, text) {
     return;
   }
   applySensorReading(draft, reading);
-  const moistureBox = root.querySelector("#moistureText");
-  if (moistureBox) moistureBox.value = draft.moistureText;
+  // ช่องบนจอที่บอร์ดเติมให้ (ความชื้นดิน และ N/P/K ของ task 25)
+  ["moistureText", "nitrogenText", "phosphorusText", "potassiumText"].forEach((key) => {
+    const box = root.querySelector(`#${key}`);
+    if (box) box.value = draft[key];
+  });
   showSensorStatus(root, "alert-ok", readingText(reading));
 }
 
 // ข้อความยืนยันว่าอ่านอะไรได้บ้าง ค่าที่บอร์ดไม่ส่งมาบอกว่า "ไม่มีค่า"
 function readingText(reading) {
   const show = (value, unit) => (value === null ? "ไม่มีค่า" : `${value}${unit}`);
-  return `ใช้ค่าจากเซนเซอร์แล้ว: ความชื้นดิน ${show(reading.moisture, "%")} · อุณหภูมิ ${show(reading.tempC, " องศา")} · แสง ${show(reading.light, "%")}`;
+  const base = `ใช้ค่าจากเซนเซอร์แล้ว: ความชื้นดิน ${show(reading.moisture, "%")} · อุณหภูมิ ${show(reading.tempC, " องศา")} · แสง ${show(reading.light, "%")}`;
+  return base + newReadingText(reading);
+}
+
+// task 25: ค่า N P K pH EC แสดงเฉพาะเมื่อบอร์ดส่งมา (บอร์ดรุ่นเดิมไม่มีค่าเหล่านี้)
+function newReadingText(reading) {
+  const parts = [["N", reading.nitrogen, " mg/kg"], ["P", reading.phosphorus, " mg/kg"], ["K", reading.potassium, " mg/kg"],
+    ["pH", reading.ph, ""], ["EC", reading.ec, " µS/cm"]]
+    .filter(([, value]) => value !== undefined)
+    .map(([name, value, unit]) => `${name} ${value}${unit}`);
+  return parts.length > 0 ? ` · ${parts.join(" · ")}` : "";
 }
 
 function savedSensorText(draft) {
-  const plot = { sensorTempC: parseSensorNumber(draft.sensorTempText), sensorLight: parseSensorNumber(draft.sensorLightText) };
+  const plot = {
+    sensorTempC: parseSensorNumber(draft.sensorTempText), sensorLight: parseSensorNumber(draft.sensorLightText),
+    sensorPh: parseSensorNumber(draft.sensorPhText), sensorEc: parseSensorNumber(draft.sensorEcText),
+  };
   return `มีค่าจากเซนเซอร์อยู่แล้ว: ${sensorSummaryText(plot)}`;
 }
 

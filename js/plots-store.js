@@ -77,6 +77,22 @@ function newPlotId(prefix = "p") {
   return `${prefix}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 }
 
+// task 25: บันทึกผลตรวจดินจากห้องแล็บลงรอบตรวจล่าสุดของแปลง เป็น lab: { om, p, k, savedAt }
+// แปลงเก่าที่ไม่มี lab ไม่ต้องแปลงข้อมูล (อ่านด้วย latestLab ซึ่งคืน null ได้) คืน true ถ้าบันทึกสำเร็จ
+function saveLabResult(plotId, lab, now = new Date()) {
+  const list = loadSavedPlots();
+  const record = list.find((item) => item.id === plotId);
+  if (!record) return false;
+  record.lab = { om: lab.om, p: lab.p, k: lab.k, savedAt: now.toISOString() };
+  return writeStorage(PLOTS_KEY, list);
+}
+
+// ผลแล็บล่าสุดของแปลง: รอบล่าสุดก่อน ถ้าไม่มีดูรอบก่อน ๆ (ตรวจแปลงซ้ำแล้ว ผลแล็บเดิมย้ายไปอยู่ใน earlier) ไม่มีเลยคืน null
+function latestLab(record) {
+  if (!record) return null;
+  return [record, ...asList(record.earlier)].find((round) => round?.lab)?.lab ?? null;
+}
+
 // คืน true ถ้าลบสำเร็จ
 function deleteSavedPlot(id) {
   const list = loadSavedPlots();

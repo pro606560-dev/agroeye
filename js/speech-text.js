@@ -100,9 +100,11 @@ function cropSpeechSentences(crop) {
 
 // หน้าคู่มือปลูก (task 24): ชื่อพืช → ข้อที่ต้องแก้และวิธีแก้ (ถ้าเลือกแปลงแล้ว) → ขั้นตอนปลูกตามหัวข้อ
 // fixGroups มาจาก guideFixGroups() (null = ยังไม่ได้เลือกแปลง) stepGroups มาจาก guideStepGroups()
-function guideSpeechSentences(crop, fixGroups, stepGroups) {
+// fertilizer มาจาก recommendFertilizer() (task 25) null = ยังไม่ได้กดคำนวณปุ๋ย ไม่ต้องอ่านส่วนนี้
+function guideSpeechSentences(crop, fixGroups, stepGroups, fertilizer = null) {
   const sentences = [`คู่มือปลูก${crop.nameTh}`];
   if (fixGroups) sentences.push(...fixSpeechSentences(fixGroups));
+  if (fertilizer) sentences.push(...fertilizerSpeechSentences(fertilizer));
   sentences.push("ขั้นตอนปลูกและดูแล");
   if (stepGroups.length === 0) sentences.push(NO_DATA_TEXT);
   stepGroups.forEach((group) => {
@@ -120,5 +122,19 @@ function fixSpeechSentences(fixGroups) {
     if (group.fixes.length === 0) sentences.push(NO_DATA_TEXT);
     group.fixes.forEach((fix) => sentences.push(fix.text));
   });
+  return sentences;
+}
+
+// ผลปุ๋ย (task 25): ธาตุละ 1 ประโยค เช่น "ไนโตรเจน ควรใส่ <ตัวเลขจากตาราง> กก.ต่อไร่" แล้วข้อควรรู้ ปิดด้วยคำเตือนว่ายังไม่ใช่สูตรปุ๋ย
+// ตัวเลขและหน่วยมาจากผลคำนวณ (formatAmount ใส่จุลภาคหลักพัน toSpokenThai อ่าน "1,234" เป็น หนึ่งพันสองร้อยสามสิบสี่)
+function fertilizerSpeechSentences(fertilizer) {
+  const sentences = ["ปุ๋ยตามผลตรวจดิน"];
+  for (const row of LAB_TABLES) {
+    const amount = fertilizer[row.amountKey];
+    sentences.push(amount === null
+      ? `${row.spokenName} ${NO_VALUE_TEXT}`
+      : `${row.spokenName} ควรใส่ ${formatAmount(amount)} ${fertilizerUnitText(fertilizer.unit)}`);
+  }
+  sentences.push(...fertilizer.notes, NOT_SACK_TEXT);
   return sentences;
 }

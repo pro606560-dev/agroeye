@@ -130,11 +130,30 @@ function checkFertilizerTable(name, tiers) {
     .map((error) => `${name}: ${error}`);
 }
 
+// task 25: ช่องเสริมที่ไม่บังคับ ถ้ามีต้องถูกรูปแบบ
+// lateRainNFactor = ตัวคูณไนโตรเจนเมื่อปลูกปลายฝน/ให้น้ำ ต้องเป็นตัวเลขบวก
+// splitRule = เกณฑ์เลือกข้อความ "ใส่ครั้งเดียว/แบ่งใส่" maxOnce เป็นตัวเลขบวก และ onceNote/splitNote ชี้ข้อความที่มีอยู่จริงใน notes
+function checkFertilizerExtras(fertilizer) {
+  const errors = [];
+  const factor = fertilizer.lateRainNFactor;
+  if (factor !== undefined && !(typeof factor === "number" && factor > 0)) errors.push("lateRainNFactor ต้องเป็นตัวเลขบวก");
+  const rule = fertilizer.splitRule;
+  if (rule === undefined) return errors;
+  const notes = asList(fertilizer.notes);
+  const isNoteIndex = (index) => Number.isInteger(index) && typeof notes[index] === "string";
+  const goodRule = isPlainObject(rule) && typeof rule.maxOnce === "number" && rule.maxOnce > 0
+    && Array.isArray(rule.nutrients) && rule.nutrients.length > 0
+    && rule.nutrients.every((key) => Object.values(FERTILIZER_TABLES).includes(key))
+    && isNoteIndex(rule.onceNote) && isNoteIndex(rule.splitNote);
+  if (!goodRule) errors.push("splitRule ไม่ถูกรูปแบบ");
+  return errors;
+}
+
 function findFertilizerErrors(fertilizer, sourceCodes) {
   if (!isPlainObject(fertilizer)) return ["ไม่ใช่ข้อมูลที่ถูกรูปแบบ"];
   const tableErrors = Object.keys(FERTILIZER_TABLES)
     .flatMap((name) => checkFertilizerTable(name, fertilizer[name]));
-  return [...tableErrors, ...checkGuideSource(fertilizer, sourceCodes)];
+  return [...tableErrors, ...checkFertilizerExtras(fertilizer), ...checkGuideSource(fertilizer, sourceCodes)];
 }
 
 // ตารางปุ๋ยใช้ทั้งก้อน (ต้องมีทั้ง N P K) ถ้าส่วนไหนผิด ตัดทั้งตารางเป็น null ไม่ให้แนะนำปุ๋ยผิด ๆ

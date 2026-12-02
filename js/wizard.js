@@ -39,6 +39,8 @@ function createDraft(currentMonth) {
     potassiumText: "",
     sensorTempText: "", // task 18: อุณหภูมิตอนวัดจาก ESP32 (เก็บในประวัติ ไม่ใช้คิดคะแนน)
     sensorLightText: "", // task 18: ความสว่างเทียบ 0–100 จาก LDR (เก็บในประวัติ ไม่ใช้คิดคะแนน)
+    sensorPhText: "", // task 25: pH จากเซนเซอร์ (เก็บในประวัติ ไม่เติมช่อง pH ไม่ใช้คิดคะแนน)
+    sensorEcText: "", // task 25: EC µS/cm จากเซนเซอร์ (เก็บในประวัติ ไม่ใช้คิดคะแนน)
   };
 }
 
@@ -157,6 +159,9 @@ function buildPlot(draft) {
     // task 18: แปลงเก่าไม่มีช่องนี้ parseSensorNumber จึงคืน null ให้
     sensorTempC: parseSensorNumber(draft.sensorTempText),
     sensorLight: parseSensorNumber(draft.sensorLightText),
+    // task 25: แปลงเก่าไม่มีช่องนี้ ได้ null เหมือนกัน
+    sensorPh: parseSensorNumber(draft.sensorPhText),
+    sensorEc: parseSensorNumber(draft.sensorEcText),
   };
 }
 

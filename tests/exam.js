@@ -55,7 +55,36 @@ async function checkRuleR3(settings, scenarios, crops) {
   return fetchCount === 0;
 }
 
-const RULE_CHECKS = { r1: checkRuleR1, r2: checkRuleR2, r3: checkRuleR3 };
+// r4 (task 25): มีแต่ค่าเซนเซอร์/ชุดตรวจดิน (ไม่มีผลแล็บ) ต้องไม่ได้ตัวเลขปุ๋ยเลย ทุกคู่มือ
+// ลอง 2 แบบ: ผลแล็บว่างทั้งหมด และส่งข้อมูลแปลงที่มีแต่ค่าเซนเซอร์ (N/P/K mg/kg, pH, EC) เข้าไปแทนผลแล็บ
+async function checkRuleR4(settings, scenarios, crops) {
+  const guides = await loadCropGuides(CROP_GUIDES_URL, crops);
+  const emptyLab = { om: null, p: null, k: null };
+  const sensorOnlyPlot = { nitrogen: 40, phosphorus: 12, potassium: 80, sensorPh: 6.2, sensorEc: 350 };
+  const noAmount = (result) => result.n === null && result.p2o5 === null && result.k2o === null;
+  return guides.length > 0 && guides.every((guide) => noAmount(recommendFertilizer(guide, emptyLab, {}))
+    && noAmount(recommendFertilizer(guide, sensorOnlyPlot, { lateRainOrIrrigated: true })));
+}
+
+const RULE_CHECKS = { r1: checkRuleR1, r2: checkRuleR2, r3: checkRuleR3, r4: checkRuleR4 };
+
+// เฉลยปุ๋ย f1–f10 (task 25): n, p2o5, k2o, unit ต้องตรงทุกค่า ไม่มีค่ายอมคลาด (null ต้องเป็น null)
+const FERTILIZER_KEYS = ["n", "p2o5", "k2o", "unit"];
+
+function fertilizerText(values) {
+  const amount = (value) => (value === null ? "ไม่มีข้อมูล" : value);
+  return `${amount(values.n)}–${amount(values.p2o5)}–${amount(values.k2o)} ${values.unit}`;
+}
+
+function checkFertilizerCase(oneCase, guides) {
+  const { om, p, k } = oneCase.lab;
+  const label = `${oneCase.id}: ปุ๋ย ${oneCase.cropId} OM ${om} / P ${p} / K ${k}`;
+  const guide = guideByCropId(guides, oneCase.cropId);
+  if (!guide?.soilTestFertilizer) return { status: "fail", text: `${label} ไม่พบตารางปุ๋ย` };
+  const actual = recommendFertilizer(guide, oneCase.lab, oneCase.options ?? {});
+  const passed = FERTILIZER_KEYS.every((key) => actual[key] === oneCase.expected[key]);
+  return { status: passed ? "pass" : "fail", text: `${label} ได้ ${fertilizerText(actual)} เฉลย ${fertilizerText(oneCase.expected)}` };
+}
 
 async function checkRuleCase(oneCase, settings, scenarios, crops) {
   const label = `${oneCase.id}: ${oneCase.rule}`;
@@ -113,6 +142,8 @@ async function showExam() {
   for (const oneCase of expected.ruleCases) {
     items.push(await checkRuleCase(oneCase, settings, scenarios, crops));
   }
+  const guides = await loadCropGuides(CROP_GUIDES_URL, crops);
+  for (const oneCase of expected.fertilizerCases ?? []) items.push(checkFertilizerCase(oneCase, guides));
   showExamSummary(items);
   showExamItems(items);
   showScenarioTable(settings, scenarios, crops);
