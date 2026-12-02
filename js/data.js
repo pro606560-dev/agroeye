@@ -5,6 +5,7 @@ const CROPS_URL = "data/crops.json";
 const SURVEY_POINTS_URL = "data/survey-points.json";
 const SCENARIOS_URL = "data/test-scenarios.json";
 const SOURCES_URL = "data/SOURCES.md";
+const CROP_GUIDES_URL = "data/crop-guides.json";
 
 // 7 ปัจจัยที่ใช้คิดคะแนนได้ (ดู docs/SPEC.md หัวข้อ 4.1)
 const FACTORS = [
@@ -98,6 +99,23 @@ async function loadSurveyPoints(url = SURVEY_POINTS_URL) {
 async function loadScenarios(url = SCENARIOS_URL) {
   const data = await fetchJson(url);
   return data && Array.isArray(data.scenarios) ? data.scenarios : [];
+}
+
+// คู่มือปลูกพืช (เวอร์ชัน 2.0) ไฟล์เสียหรือหายคืน [] ไม่ throw แอปส่วนอื่นยังใช้ได้
+// crops = พืชที่โหลดไว้แล้ว ถ้าไม่ส่งมาจะโหลดเอง (ใช้ตรวจว่า cropId มีจริง)
+async function loadCropGuides(url = CROP_GUIDES_URL, crops = null) {
+  const data = await fetchJson(url);
+  if (!data || !Array.isArray(data.guides)) {
+    console.warn(`ไม่พบรายการคู่มือใน ${url}`);
+    return [];
+  }
+  const cropList = crops ?? await loadCrops();
+  return keepValidGuides(data.guides, cropList, await loadSourceCodes());
+}
+
+// หาคู่มือของพืช 1 ชนิด ไม่มีคืน null
+function guideByCropId(guides, id) {
+  return asList(guides).find((guide) => guide?.cropId === id) ?? null;
 }
 
 // ---------- สรุปความครอบคลุมของข้อมูล ----------
