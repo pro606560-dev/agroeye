@@ -41,3 +41,34 @@
 .verdict-bad { color: var(--color-warn); }
 /* คะแนนรวมเป็นข้อมูลรอง ตัวไม่หนา สีจาง (ตัวอักษรยังเท่าเนื้อหา 18px ตาม SPEC) */
 .compare-score { color: var(--color-ink-soft); }
+
+/* หน้าคู่มือ ส่วนที่ 3–5 (task 24): กล่องวิธีแก้ต่อปัจจัย ส่วนพับได้ ขั้นตอนปลูก การ์ดปัญหา
+   ส่วนพับได้ใช้ <details> หัวข้อสูงเท่าปุ่ม (กดง่าย) และมีลูกศรบอกว่าเปิดได้ */
+.fix-list, .problem-list { margin: 0; padding: 0; list-style: none; }
+.fix-group, .problem-card {
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-thick) solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+.fix-group + .fix-group, .problem-card + .problem-card { margin-top: var(--space-2); }
+.fix-group h4, .problem-card h4 { margin: 0; font-size: var(--text-body); }
+.problem-card p { margin: var(--space-1) 0 0; }
+.all-pass { font-weight: 700; color: var(--color-ok); }
+.guide-more summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--button-height);
+  padding: 0 var(--space-3);
+  border: var(--border-thick) solid var(--color-primary);
+  border-radius: var(--radius);
+  color: var(--color-primary);
+  font-weight: 700;
+  cursor: pointer;
+}
+/* ลูกศรเป็นแค่ภาพ: content แบบ / "" บอกโปรแกรมอ่านหน้าจอไม่ต้องอ่าน (บรรทัดแรกสำรองให้เบราว์เซอร์เก่า) */
+.guide-more summary::before { content: "▸"; content: "▸" / ""; margin-right: var(--space-1); }
+.guide-more[open] summary::before { content: "▾"; content: "▾" / ""; }
+.guide-more summary::-webkit-details-marker { display: none; }
+.guide-more summary:focus-visible { outline: 3px solid var(--color-focus, var(--color-primary)); outline-offset: 2px; }
+.detail-list.step-list { padding-left: 1.6em; list-style: decimal; }

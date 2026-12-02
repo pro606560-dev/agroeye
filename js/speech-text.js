@@ -51,9 +51,16 @@ const SPOKEN_REPLACEMENTS = [
   [/[()✓!·]/g, " "],
 ];
 
+// ชื่อเดือนย่อในคู่มือ เช่น "พ.ค.–มิ.ย." อ่านเป็นชื่อเต็ม (task 24) ใช้ MONTH_NAMES และ MONTH_FULL_NAMES เดิม
+function spokenMonths(text) {
+  return MONTH_NAMES.reduce((spoken, short, index) => spoken.split(short).join(` ${MONTH_FULL_NAMES[index]} `), text);
+}
+
 // แปลงข้อความให้เสียงอ่านถูก: ช่วงตัวเลข "5–10" → ห้าถึงสิบ, ตัวเลข → คำ, หน่วยย่อ → คำเต็ม
 function toSpokenThai(text) {
-  let spoken = String(text);
+  let spoken = spokenMonths(String(text));
+  spoken = spoken.replace(/(\d+)-(\d+)-(\d+)/g, "$1 $2 $3"); // สูตรปุ๋ย 15-15-15 อ่าน "สิบห้า สิบห้า สิบห้า" ไม่ใช่ช่วงตัวเลข
+  spoken = spoken.replace(/\s+\/\s+/g, ", "); // "/" ที่มีช่องว่างสองข้างคือคั่นรายการ ส่วน "กก./ไร่" ยังอ่าน "ต่อ"
   spoken = spoken.replace(/(\d)\s*[–—-]\s*(?=\d)/g, "$1 ถึง ");
   spoken = spoken.replace(/\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g, (n) => ` ${thaiNumberWords(n)} `);
   for (const [pattern, words] of SPOKEN_REPLACEMENTS) spoken = spoken.replace(pattern, words);
@@ -89,4 +96,29 @@ function cropSpeechSentences(crop) {
     sentences.push(`วิธีแก้ ${item.fix || NO_DATA_TEXT}`);
   });
   return sentences.map(toSpokenThai);
+}
+
+// หน้าคู่มือปลูก (task 24): ชื่อพืช → ข้อที่ต้องแก้และวิธีแก้ (ถ้าเลือกแปลงแล้ว) → ขั้นตอนปลูกตามหัวข้อ
+// fixGroups มาจาก guideFixGroups() (null = ยังไม่ได้เลือกแปลง) stepGroups มาจาก guideStepGroups()
+function guideSpeechSentences(crop, fixGroups, stepGroups) {
+  const sentences = [`คู่มือปลูก${crop.nameTh}`];
+  if (fixGroups) sentences.push(...fixSpeechSentences(fixGroups));
+  sentences.push("ขั้นตอนปลูกและดูแล");
+  if (stepGroups.length === 0) sentences.push(NO_DATA_TEXT);
+  stepGroups.forEach((group) => {
+    sentences.push(group.label);
+    group.steps.forEach((step) => sentences.push(step.text));
+  });
+  return sentences.map(toSpokenThai);
+}
+
+function fixSpeechSentences(fixGroups) {
+  if (fixGroups.length === 0) return [ALL_PASS_TEXT];
+  const sentences = ["วิธีแก้ให้แปลงเหมาะขึ้น"];
+  fixGroups.forEach((group) => {
+    sentences.push(`${group.label} ผล ${group.verdict}`);
+    if (group.fixes.length === 0) sentences.push(NO_DATA_TEXT);
+    group.fixes.forEach((fix) => sentences.push(fix.text));
+  });
+  return sentences;
 }

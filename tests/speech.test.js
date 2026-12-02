@@ -67,3 +67,27 @@ test("เสียง: ความเร็วมี 2 ระดับ ปก�
   assertEqual(Object.keys(SPEECH_RATES), ["normal", "slow"]);
   assertTrue(SPEECH_RATES.slow < SPEECH_RATES.normal);
 });
+
+// task 24: ตัวเลขในคู่มือปลูก (crop-guides.json)
+test("เสียง: คู่มือปลูก อ่านปริมาณ ช่วง pH สูตรปุ๋ย และเดือนย่อได้ถูก", () => {
+  assertEqual(toSpokenThai("100 กิโลกรัมต่อไร่"), "หนึ่งร้อย กิโลกรัมต่อไร่");
+  assertEqual(toSpokenThai("20–30 เซนติเมตร"), "ยี่สิบ ถึง สามสิบ เซนติเมตร");
+  assertEqual(toSpokenThai("500–1,000 กิโลกรัม"), "ห้าร้อย ถึง หนึ่งพัน กิโลกรัม");
+  assertEqual(toSpokenThai("ปุ๋ย 15-15-15"), "ปุ๋ย สิบห้า สิบห้า สิบห้า");
+  assertEqual(toSpokenThai("(21-0-0)"), "ยี่สิบเอ็ด ศูนย์ ศูนย์");
+  assertEqual(toSpokenThai("ต้นฝน พ.ค.–มิ.ย. / ปลายฝน"), "ต้นฝน พฤษภาคม, มิถุนายน, ปลายฝน");
+  assertEqual(toSpokenThai("0.2 กก./ต้น"), "ศูนย์จุดสอง กิโลกรัม ต่อ ต้น");
+});
+
+test("เสียง: ข้อความจริงใน crop-guides.json ไม่เหลือตัวเลข สัญลักษณ์ หรือเดือนย่อ", async () => {
+  const [guides, crops] = await Promise.all([getGuides(), loadCrops()]);
+  const left = [];
+  for (const guide of guides) {
+    const texts = [...guide.fixes, ...guide.steps].map((item) => item.text);
+    for (const sentence of texts.map(toSpokenThai)) {
+      if (/[0-9%°/–—()]|pH|ซม\.|กก\.|[ก-ฮ]\.[ก-ฮ]\./.test(sentence)) left.push(sentence);
+    }
+  }
+  assertTrue(crops.length > 0, "โหลดพืชไม่ได้");
+  assertEqual(left, []);
+});

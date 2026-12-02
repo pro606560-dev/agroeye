@@ -91,3 +91,110 @@ test("คู่มือ: กรอกเสร็จจากคู่มือ
   assertEqual(guideFinishHash(null), "#/result");
   assertEqual(guideFinishHash("longan"), "#/guide/longan");
 });
+
+// ---------- task 24: ส่วนที่ 3–5 ----------
+
+async function guideAndCrop(cropId) {
+  const [guides, crops] = await Promise.all([getGuides(), loadCrops()]);
+  return { guide: guideByCropId(guides, cropId), crop: cropById(crops, cropId) };
+}
+
+// คืนรายการ "factor/when" ของวิธีแก้ที่แอปเลือกให้แปลงนี้
+function chosenFixKeys(guide, plot, crop, climate) {
+  return guideFixGroups(guide, guideCompare(plot, crop, climate)).flatMap((group) => group.fixes.map((fix) => `${fix.factor}/${fix.when}`));
+}
+
+test("คู่มือ ส่วน 3: ข้าวโพด แปลง pH 4.5 ดินเหนียว น้ำขัง ได้วิธีแก้ ph/low texture/heavy drainage/poor", async () => {
+  const { guide, crop } = await guideAndCrop("maize");
+  const plot = { ph: 4.5, texture: "heavy", drainage: "poor", month: 5, light: "full-sun" };
+  const keys = chosenFixKeys(guide, plot, crop, await getClimate());
+  ["ph/low", "texture/heavy", "drainage/poor"].forEach((key) => assertTrue(keys.includes(key), `ไม่มี ${key}`));
+  ["ph/high", "texture/light"].forEach((key) => assertTrue(!keys.includes(key), `ไม่ควรมี ${key}`));
+});
+
+test("คู่มือ ส่วน 3: ข้าวโพด แปลง pH 8.0 ได้วิธีแก้ ph/high (แอมโมเนียมซัลเฟต) / pH 5.2 อยู่ในช่วง ไม่มีวิธีแก้ pH", async () => {
+  const { guide, crop } = await guideAndCrop("maize");
+  const base = { texture: "medium", drainage: "good", month: 5, light: "full-sun" };
+  const groups = guideFixGroups(guide, guideCompare({ ...base, ph: 8.0 }, crop, null));
+  const ph = groups.find((group) => group.key === "ph");
+  assertEqual(ph.fixes.map((fix) => fix.when), ["high"]);
+  assertTrue(ph.fixes[0].text.includes("แอมโมเนียมซัลเฟต"), "ข้อความไม่ใช่วิธีแก้ดินด่าง");
+  assertEqual(chosenFixKeys(guide, { ...base, ph: 5.2 }, crop, null), []);
+  assertEqual(chosenFixKeys(guide, { ...base, ph: 4.8 }, crop, null), ["ph/low"]);
+});
+
+test("คู่มือ ส่วน 3: แปลงที่ผ่านทุกข้อ ไม่มีวิธีแก้ และขึ้นข้อความ \"ผ่านทุกข้อ\"", async () => {
+  const { guide, crop } = await guideAndCrop("maize");
+  const compare = guideCompare({ ph: 6, texture: "medium", drainage: "good", month: 5, light: "full-sun" }, crop, null);
+  assertEqual(guideFixGroups(guide, compare), []);
+  const box = document.createElement("div");
+  box.innerHTML = fixesBodyHtml(guide, compare, createCitations());
+  assertTrue(box.textContent.includes("ผ่านทุกข้อ"), "ไม่มีข้อความผ่านทุกข้อ");
+  assertEqual(box.querySelectorAll(".fix-group").length, 0);
+});
+
+test("คู่มือ ส่วน 3: ข้อไม่ผ่านที่ไม่มีวิธีแก้ในไฟล์ ขึ้น NO_DATA_TEXT / ยังไม่เลือกแปลง วิธีแก้ทั้งหมดพับไว้", async () => {
+  const { guide, crop } = await guideAndCrop("longan");
+  const compare = guideCompare({ ph: 4.0, texture: "medium", drainage: "good", month: 5, light: "full-sun" }, crop, null);
+  const ph = guideFixGroups(guide, compare).find((group) => group.key === "ph");
+  assertEqual(ph.verdict, "ไม่ผ่าน");
+  assertEqual(ph.fixes, []);
+  const box = document.createElement("div");
+  box.innerHTML = fixesBodyHtml(guide, compare, createCitations());
+  assertTrue(box.textContent.includes(NO_DATA_TEXT), "ไม่มีข้อความยังไม่มีข้อมูล");
+  box.innerHTML = fixesBodyHtml(guide, null, createCitations());
+  const details = box.querySelector("details");
+  assertTrue(details !== null && !details.open, "ไม่มีส่วนพับ หรือเปิดค้างไว้");
+  assertTrue(details.querySelector("summary").textContent.includes("ถ้าแปลงมีปัญหา"), "หัวข้อส่วนพับไม่ตรง");
+  assertEqual(details.querySelectorAll(".cite").length, guide.fixes.length);
+});
+
+test("คู่มือ ส่วน 5: ลำไย problems ว่าง ยังแสดง risks เดิมจาก crops.json (วิธีแก้ null → ปรึกษาเกษตรอำเภอ)", async () => {
+  const { guide, crop } = await guideAndCrop("longan");
+  assertEqual(guide.problems.length, 0);
+  const box = document.createElement("div");
+  box.innerHTML = problemsSectionHtml(guide, crop, createCitations());
+  const cards = box.querySelectorAll(".problem-card");
+  assertEqual(cards.length, crop.risks.length);
+  assertTrue(cards[0].textContent.includes(crop.risks[0].risk), "ไม่มีชื่อความเสี่ยงจาก crops.json");
+  assertTrue(cards[0].textContent.includes("ปรึกษาเกษตรอำเภอแม่ทะ"), "วิธีแก้ null ไม่บอกให้ปรึกษาเกษตรอำเภอ");
+});
+
+test("คู่มือ ส่วน 5: ขั้นตอนเรียงตามหัวข้อ เตรียมดิน → ปลูก → ดูแล → ใส่ปุ๋ย → เก็บเกี่ยว ไม่แสดงหัวข้อว่าง", async () => {
+  const { guide } = await guideAndCrop("maize");
+  const groups = guideStepGroups(guide.steps);
+  assertEqual(groups.map((group) => group.label), ["เตรียมดิน", "ปลูก", "ดูแล", "ใส่ปุ๋ย"]);
+  assertEqual(groups.reduce((total, group) => total + group.steps.length, 0), guide.steps.length);
+  assertEqual(groups[0].steps, guide.steps.filter((step) => step.stage === "prepare"));
+});
+
+// ทุกบรรทัดที่มาจากไฟล์ข้อมูล (รายการที่ไม่มีรายการซ้อนข้างใน) ต้องมี "ที่มา: แหล่ง N" และเลขแหล่งไม่ซ้ำกันระหว่างส่วน
+test("คู่มือ ส่วน 3–5: ทุกบรรทัดที่มาจากไฟล์ข้อมูลมีเลขแหล่ง ทั้ง 3 พืช ทั้งเลือกและไม่เลือกแปลง", async () => {
+  const plot = { ph: 4.5, texture: "heavy", drainage: "poor", month: 1, light: "shade" };
+  for (const cropId of GUIDE_PAGE_CROP_IDS) {
+    const { guide, crop } = await guideAndCrop(cropId);
+    for (const compare of [null, guideCompare(plot, crop, null)]) {
+      const citations = createCitations();
+      const box = document.createElement("div");
+      box.innerHTML = guideLowerSectionsHtml(guide, crop, compare, citations);
+      const lines = [...box.querySelectorAll("li")].filter((li) => !li.querySelector("li") && !li.querySelector(".no-data"));
+      assertTrue(lines.length >= guide.steps.length, `${cropId} บรรทัดน้อยเกินไป`);
+      lines.forEach((li) => assertTrue(/ที่มา: แหล่ง \d/.test(li.querySelector(".cite")?.textContent ?? ""), `${cropId} ไม่มีที่มา: ${li.textContent.trim().slice(0, 40)}`));
+      assertEqual(new Set(citations.codes).size, citations.codes.length, `${cropId} เลขแหล่งซ้ำ`);
+    }
+  }
+});
+
+test("คู่มือ: ปุ่มฟังอ่านชื่อพืช → ข้อที่ต้องแก้และวิธีแก้ → ขั้นตอนปลูก ไม่เหลือตัวเลขหรือสัญลักษณ์", async () => {
+  const { guide, crop } = await guideAndCrop("maize");
+  const groups = guideFixGroups(guide, guideCompare({ ph: 4.5, texture: "heavy", drainage: "poor", month: 5, light: "full-sun" }, crop, null));
+  const sentences = guideSpeechSentences(crop, groups, guideStepGroups(guide.steps));
+  assertEqual(sentences[0], toSpokenThai(`คู่มือปลูก${crop.nameTh}`));
+  const fixAt = sentences.indexOf(toSpokenThai(guide.fixes[0].text));
+  const stepAt = sentences.indexOf(toSpokenThai(guide.steps[0].text));
+  assertTrue(fixAt > 0 && stepAt > fixAt, "ลำดับไม่ใช่ วิธีแก้ ก่อน ขั้นตอน");
+  const noPlot = guideSpeechSentences(crop, null, guideStepGroups(guide.steps));
+  assertTrue(!noPlot.includes(toSpokenThai(guide.fixes[0].text)), "ยังไม่เลือกแปลงไม่ควรอ่านวิธีแก้");
+  const allPass = guideSpeechSentences(crop, [], guideStepGroups(guide.steps));
+  assertEqual(allPass[1], toSpokenThai(ALL_PASS_TEXT));
+});

@@ -1,33 +1,53 @@
 // หน้าคู่มือปลูก #/guide/<รหัสพืช> (task 23) ส่วนที่ 1 "พืชนี้ต้องการ" และส่วนที่ 2 "เทียบกับแปลงของฉัน"
 // ตรรกะอยู่ใน js/guide-logic.js ช่วงค่าอ่านจาก crops.json ผลเทียบมาจาก scoreCrop() เดิม
-// task 24 จะเพิ่มส่วนวิธีแก้ ขั้นตอนปลูก คุณภาพ ปัญหา ต่อจากส่วนที่ 2
+// ส่วนที่ 3–5 (task 24) อยู่ใน js/views/guide-sections.js
 
 const JUST_CHECKED_PLOT = "แปลงที่เพิ่งตรวจ";
 const NOT_ENOUGH_SCORE_TEXT = "ข้อมูลยังไม่พอคิดคะแนนรวม";
 
 // แปลงที่เลือกเทียบล่าสุดจากรายการแปลงที่บันทึกไว้ { cropId, id, plot, title }
 let guideSelection = null;
+// เลขแหล่งของหน้าคู่มือที่เปิดอยู่ ใช้ตัวเดียวกันตอนเลือกแปลงใหม่ เลขจึงไม่ซ้ำกันระหว่างส่วน
+let guideCitations = null;
 
 async function renderGuide(container, cropId) {
   container.innerHTML = `<h2 tabindex="-1">กำลังเปิดคู่มือ</h2>`;
   const [guides, crops, sources, climate] = await Promise.all([getGuides(), getCrops(), getSources(), getClimate()]);
   if (matchRoute(window.location.hash)?.param !== cropId) return; // ผู้ใช้ออกจากหน้านี้ระหว่างรอโหลด
-  const crop = guideByCropId(guides, cropId) ? cropById(crops, cropId) : null;
+  const guide = guideByCropId(guides, cropId);
+  const crop = guide ? cropById(crops, cropId) : null;
   if (!crop) {
     container.innerHTML = guideNotFoundHtml();
   } else {
-    container.innerHTML = guidePageHtml(crop, sources);
-    setupCompare(container, crop, climate);
+    container.innerHTML = guidePageHtml(crop, guide, sources, climate);
+    setupCompare(container, crop, guide, climate);
+    container.querySelector("#speech-slot").innerHTML = speakButtonHtml("ฟังคู่มือนี้");
+    setupSpeakButton(container.querySelector(".speak-btn"), () => guideSpeech(crop, guide, climate));
   }
   container.querySelector("h2").focus({ preventScroll: true });
 }
 
-function guidePageHtml(crop, sources) {
+// ผลเทียบของแปลงที่เลือกอยู่ตอนนี้ ถ้ายังไม่ได้เลือกแปลงคืน null
+function currentGuideCompare(crop, climate) {
+  const chosen = comparePlotFor(crop.id);
+  return chosen ? guideCompare(chosen.plot, crop, climate) : null;
+}
+
+// ปุ่มฟัง: ชื่อพืช → ข้อที่ต้องแก้และวิธีแก้ (ถ้าเลือกแปลงแล้ว) → ขั้นตอนปลูก
+function guideSpeech(crop, guide, climate) {
+  const compare = currentGuideCompare(crop, climate);
+  return guideSpeechSentences(crop, compare ? guideFixGroups(guide, compare) : null, guideStepGroups(guide.steps));
+}
+
+function guidePageHtml(crop, guide, sources, climate) {
   const citations = createCitations();
+  guideCitations = citations;
   const needs = guideNeedsHtml(crop, citations);
+  const lower = guideLowerSectionsHtml(guide, crop, currentGuideCompare(crop, climate), citations);
   return `
     <h2 class="crop-title" tabindex="-1">${escapeHtml(crop.nameTh)}</h2>
     <p class="muted">${escapeHtml(crop.group)}</p>
+    <div id="speech-slot" class="slot"></div>
     ${needs}
     <section class="detail" aria-labelledby="compare-title">
       <h3 id="compare-title">เทียบกับแปลงของฉัน</h3>
@@ -35,8 +55,10 @@ function guidePageHtml(crop, sources) {
       <div id="compare-choices"></div>
       <div id="compare-result"></div>
     </section>
+    ${lower}
     ${sourcesHtml(citations.codes, sources)}
-    <p class="disclaimer">${DISCLAIMER}</p>`;
+    <p class="disclaimer">${DISCLAIMER}</p>
+    <p class="disclaimer">${GUIDE_SOURCE_NOTE}</p>`;
 }
 
 // ---------- ส่วนที่ 1 ----------
@@ -54,7 +76,7 @@ function guideNeedsHtml(crop, citations) {
 
 // ---------- ส่วนที่ 2 ----------
 
-function setupCompare(container, crop, climate) {
+function setupCompare(container, crop, guide, climate) {
   const saved = loadSavedPlots();
   container.querySelector("#compare-choices").innerHTML = compareChoicesHtml(saved);
   container.querySelector("#guide-new-check").addEventListener("click", () => {
@@ -65,10 +87,10 @@ function setupCompare(container, crop, climate) {
     button.addEventListener("click", () => {
       const record = saved.find((item) => item.id === button.dataset.plotId);
       guideSelection = { cropId: crop.id, id: record.id, plot: record.plot, title: record.name ?? UNNAMED_PLOT };
-      showGuideCompare(container, crop, climate, true);
+      showGuideCompare(container, crop, guide, climate, true);
     });
   });
-  showGuideCompare(container, crop, climate, false);
+  showGuideCompare(container, crop, guide, climate, false);
 }
 
 // แปลงที่จะเทียบ: แปลงที่เลือกจากรายการ หรือแปลงที่เพิ่งกรอกเสร็จจากปุ่ม "ตรวจแปลงใหม่" ของคู่มือนี้
@@ -80,13 +102,15 @@ function comparePlotFor(cropId) {
   return null;
 }
 
-function showGuideCompare(container, crop, climate, moveFocus) {
+function showGuideCompare(container, crop, guide, climate, moveFocus) {
   const chosen = comparePlotFor(crop.id);
+  const compare = chosen ? guideCompare(chosen.plot, crop, climate) : null;
   const box = container.querySelector("#compare-result");
   container.querySelectorAll(".plot-pick").forEach((button) => {
     button.setAttribute("aria-pressed", String(!chosen?.justChecked && button.dataset.plotId === chosen?.id));
   });
-  box.innerHTML = chosen ? compareResultHtml(chosen, guideCompare(chosen.plot, crop, climate)) : "";
+  box.innerHTML = chosen ? compareResultHtml(chosen, compare) : "";
+  container.querySelector("#fixes-body").innerHTML = fixesBodyHtml(guide, compare, guideCitations);
   if (chosen && moveFocus) {
     const title = box.querySelector("h4");
     title.focus({ preventScroll: true });
